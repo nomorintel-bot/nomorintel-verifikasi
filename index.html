@@ -9,33 +9,105 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;min-height:100vh;display:flex;
-  align-items:center;justify-content:center;
-  padding:24px;background:#080d18;color:#fff;
-  font-family:Arial,sans-serif
+ margin:0;min-height:100vh;display:flex;
+ align-items:center;justify-content:center;padding:24px;
+ background:#080d18;color:white;font-family:Arial,sans-serif
 }
 .card{
-  width:100%;max-width:420px;padding:38px 26px;
-  text-align:center;background:#111c30;
-  border:1px solid #263a59;border-radius:22px;
-  box-shadow:0 20px 60px #0008
+ width:100%;max-width:420px;padding:38px 26px;
+ text-align:center;background:#111c30;
+ border:1px solid #263a59;border-radius:22px
 }
 .logo{font-size:25px;font-weight:800;letter-spacing:3px}
-.symbol{font-size:60px;margin:30px 0 16px;color:#52dfa0}
+.symbol{font-size:58px;margin:28px 0 16px}
 h1{font-size:23px;margin:0 0 14px}
 p{color:#bdc9dc;line-height:1.7;font-size:15px}
 .note{margin-top:26px;padding:14px;border-radius:12px;
-background:#1b2a40;color:#bdc9dc;font-size:12px}
+ background:#1b2a40;color:#bdc9dc}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="logo">NOMORINTEL</div>
-  <div class="symbol">✓</div>
-  <h1>VERIFIKASI BERHASIL</h1>
-  <p>Email berhasil diverifikasi. Silakan login melalui aplikasi NomorIntel.</p>
-  <div class="note">NOMORINTEL • SECURE ACCOUNT VERIFICATION</div>
+ <div class="logo">NOMORINTEL</div>
+ <div class="symbol" id="symbol">...</div>
+ <h1 id="title">MEMERIKSA VERIFIKASI</h1>
+ <p id="message">Mohon tunggu, kami sedang memeriksa email Anda.</p>
+ <div class="note">NOMORINTEL • SECURE ACCOUNT VERIFICATION</div>
 </div>
+
+<script>
+const SUPABASE_URL =
+ "https://wotmopfodlnnhbjhycyb.supabase.co";
+
+// Ganti dengan publishable key asli proyek Supabase.
+const SUPABASE_KEY = "sb_publishable_iufhjCRtqOC5NMX_YuQUuA_1STrewe6";
+
+function showResult(success, message) {
+ document.getElementById("title").textContent =
+  success ? "VERIFIKASI BERHASIL" : "VERIFIKASI GAGAL";
+ document.getElementById("title").style.color =
+  success ? "#52dfa0" : "#ff7373";
+ document.getElementById("symbol").textContent =
+  success ? "✓" : "!";
+ document.getElementById("message").textContent = message;
+}
+
+(async function(){
+ try {
+  const params = new URLSearchParams(
+   window.location.hash.substring(1)
+  );
+
+  const accessToken = params.get("access_token");
+  const error = params.get("error_description")
+   || params.get("error");
+
+  if(error){
+   showResult(false, "Tautan verifikasi tidak berlaku atau mengalami kesalahan.");
+   return;
+  }
+
+  if(!accessToken){
+   showResult(false, "Sesi verifikasi tidak ditemukan. Silakan gunakan tautan email terbaru.");
+   return;
+  }
+
+  if(SUPABASE_KEY === "sb_publishable_iufhjCRtqOC5NMX_YuQUuA_1STrewe6"){
+   showResult(false, "Konfigurasi verifikasi belum lengkap.");
+   return;
+  }
+
+  const response = await fetch(
+   SUPABASE_URL + "/auth/v1/user",
+   {
+    headers: {
+     "apikey": SUPABASE_KEY,
+     "Authorization": "Bearer " + accessToken
+    }
+   }
+  );
+
+  if(!response.ok){
+   showResult(false, "Sesi verifikasi tidak valid atau sudah kedaluwarsa.");
+   return;
+  }
+
+  const user = await response.json();
+
+  if(!user.email_confirmed_at && !user.confirmed_at){
+   showResult(false, "Email belum terverifikasi.");
+   return;
+  }
+
+  showResult(
+   true,
+   "Email berhasil diverifikasi. Silakan login melalui aplikasi NomorIntel."
+  );
+
+ } catch(e) {
+  showResult(false, "Tidak dapat memeriksa verifikasi. Periksa koneksi internet.");
+ }
+})();
+</script>
 </body>
 </html>
-  
