@@ -72,11 +72,6 @@ function showResult(success, message) {
    return;
   }
 
-  if(SUPABASE_KEY === "sb_publishable_iufhjCRtqOC5NMX_YuQUuA_1STrewe6"){
-   showResult(false, "Konfigurasi verifikasi belum lengkap.");
-   return;
-  }
-
   const response = await fetch(
    SUPABASE_URL + "/auth/v1/user",
    {
